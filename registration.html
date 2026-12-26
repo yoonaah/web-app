@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>23</title>
+</head>
+<body>
+
+  <form onsubmit="return check()" novalidate>
+    <label>Full Name:</label>
+    <p><input id="n" placeholder="Full Name"></p>
+
+    <label>Email:</label>
+    <p>
+      <input id="email" type="email" placeholder="Email">
+      <span id="emailError" style="color:red"></span>
+    </p>
+
+    <label>Password:</label>
+    <p><input id="p" type="password" placeholder="Password"></p>
+    <p><input id="c" type="password" placeholder="Confirm Password"></p>
+
+    <label>Age:</label>
+    <p><input id="a" type="number" placeholder="Age"></p>
+
+    <p><input id="t" type="checkbox"> I agree to terms & conditions</p>
+
+    <button>Submit</button>
+    <p id="err" style="color:red"></p>
+    <button type="button" id="clearBtn" onclick="clearUsers()" style="display:none">Clear All Users</button>
+  </form>
+
+  <h2>Registered Users</h2>
+  <table border="1" cellpadding="5">
+    <thead>
+      <tr><th>S.N.</th><th>Name</th><th>Email</th><th>Age</th></tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+
+  <script>
+    function getUsers() {
+      var data = localStorage.getItem("users");
+      if (data) {
+        return JSON.parse(data);
+      } else {
+        return [];
+      }
+    }
+
+    function showUsers() {
+      var list = document.getElementById("list");
+      var users = getUsers();
+      list.innerHTML = "";
+
+      for (var i = 0; i < users.length; i++) {
+        var row = list.insertRow();
+        row.insertCell().textContent = i + 1;
+        row.insertCell().textContent = users[i].name;
+        row.insertCell().textContent = users[i].email;
+        row.insertCell().textContent = users[i].age;
+      }
+    }
+
+    function check() {
+      var n = document.getElementById("n");
+      var email = document.getElementById("email").value.trim();
+      var p = document.getElementById("p");
+      var c = document.getElementById("c");
+      var a = document.getElementById("a");
+      var t = document.getElementById("t");
+      var emailError = document.getElementById("emailError");
+      var err = document.getElementById("err");
+      var clearBtn = document.getElementById("clearBtn");
+
+      var errors = [];
+      var isValid = true;
+      emailError.innerText = "";
+      err.innerHTML = "";
+      clearBtn.style.display = "none";
+
+      var nameVal = n.value.trim();
+
+      if (nameVal.length < 3) {
+        errors.push("Name must be at least 3 characters");
+        isValid = false;
+      }
+
+      // Validate Email
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (email === "") {
+        emailError.innerText = "Email is required";
+        isValid = false;
+      } else if (!emailPattern.test(email)) {
+        emailError.innerText = "Enter a valid email";
+        isValid = false;
+      }
+
+      if (p.value.length < 6) {
+        errors.push("Password must be at least 6 characters");
+        isValid = false;
+      }
+      if (c.value === "" || c.value !== p.value) {
+        errors.push("Confirm Password must match");
+        isValid = false;
+      }
+      if (a.value === "" || Number(a.value) < 18) {
+        errors.push("Age must be 18 or above");
+        isValid = false;
+      }
+      if (!t.checked) {
+        errors.push("You must agree to the terms");
+        isValid = false;
+      }
+
+      err.innerHTML = errors.join("<br>");
+      if (!isValid) {
+        return false;
+      }
+
+      var users = getUsers();
+      var emailLower = email.toLowerCase();
+
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].email === emailLower) {
+          err.textContent = "User already registered";
+          clearBtn.style.display = "inline";
+          return false;
+        }
+      }
+
+      var user = {
+        name: nameVal,
+        email: emailLower,
+        age: Number(a.value)
+      };
+
+      users.push(user);
+      localStorage.setItem("users", JSON.stringify(users));
+
+      showUsers();
+      alert("Registration successful!");
+      return false;
+    }
+
+    function clearUsers() {
+      var err = document.getElementById("err");
+      var emailError = document.getElementById("emailError");
+      var clearBtn = document.getElementById("clearBtn");
+
+      localStorage.removeItem("users");
+      err.textContent = "";
+      emailError.innerText = "";
+      clearBtn.style.display = "none";
+      showUsers();
+    }
+
+    showUsers();
+  </script>
+
+</body>
+</html>
