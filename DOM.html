@@ -1,0 +1,28 @@
+<html>
+<head>
+    <title>SEC081BCT0023</title>
+</head>
+<body>
+    <h1>Text and Style Changer</h1>
+    <p id="myText">Phiyona Ghising</p>
+    <label>New Text:</label>
+    <input type="text" id="newText">
+    <button onclick="changeText()">Change Text</button>
+    <button onclick="changeColor()">Change Color</button>
+    <script>
+        function changeText() {
+            let text = document.getElementById("newText").value;
+            document.getElementById("myText").innerHTML = text;
+        }
+        function changeColor() {
+            let paragraph = document.getElementById("myText");
+            if (paragraph.style.color === "blue") {
+                paragraph.style.color = "black";
+            }
+            else {
+                paragraph.style.color = "blue";
+            }
+        }
+    </script>
+</body>
+</html>
